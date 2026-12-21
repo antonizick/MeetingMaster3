@@ -84,6 +84,9 @@ def test_happy_path_in_a_browser(server: tuple[str, Path], tmp_path: Path) -> No
         playwright_sync.expect(page.locator("#title")).to_have_value("Product Sync")
         playwright_sync.expect(page.locator("#meeting_date")).to_have_value("2026-10-11")
         page.wait_for_selector("#hardware-panel dl.facts")
+        page.fill(
+            "#model", "test-model"
+        )  # no default model: Start would first load the list (Phase 16a)
         page.click("text=Accept settings & start")
 
         page.wait_for_url("**/jobs/*")

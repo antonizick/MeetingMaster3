@@ -33,6 +33,9 @@ def test_import_flip_a_turn_and_write(server: tuple[str, Path]) -> None:
         assert ".md" in (page.get_attribute("#file", "accept") or "")
         page.set_input_files("#file", str(FIXTURE))
         page.fill("#participants", "Nick")
+        page.fill(
+            "#model", "test-model"
+        )  # no default model: Start would first load the list (Phase 16a)
         page.get_by_role("button", name="Accept settings & start").click()
         page.wait_for_url(re.compile(r"/jobs/[0-9a-f-]{36}$"))
         page.get_by_role("link", name="Check the speakers").click(timeout=20_000)
@@ -100,6 +103,9 @@ def test_paste_a_share_link(server: tuple[str, Path], monkeypatch: pytest.Monkey
         assert not page.is_visible("#share_url")
         page.get_by_label("Import a transcript or AI conversation").check()
         page.get_by_label("Or paste a Grok share link").fill(SHARE_LINK)
+        page.fill(
+            "#model", "test-model"
+        )  # no default model: Start would first load the list (Phase 16a)
         page.get_by_role("button", name="Accept settings & start").click()
         page.wait_for_url(re.compile(r"/jobs/[0-9a-f-]{36}$"), timeout=20_000)
         page.get_by_role("link", name="Check the speakers").click(timeout=20_000)
@@ -128,14 +134,23 @@ def test_a_failed_download_shows_inline_and_upload_still_works(
     with browser_page(base) as page:
         page.goto(base + "/?mode=import")
         page.fill("#share_url", "https://chatgpt.com/share/abc")
+        page.fill(
+            "#model", "test-model"
+        )  # no default model: Start would first load the list (Phase 16a)
         page.get_by_role("button", name="Accept settings & start").click()
         page.wait_for_selector("text=Only Grok share links")
         page.fill("#share_url", SHARE_LINK)
+        page.fill(
+            "#model", "test-model"
+        )  # no default model: Start would first load the list (Phase 16a)
         page.get_by_role("button", name="Accept settings & start").click()
         page.wait_for_selector("text=Are you offline?", timeout=20_000)
         assert "export the conversation to Markdown" in page.inner_text("[role=alert]")
         assert page.url.rstrip("/").endswith("?mode=import")
         page.fill("#share_url", "")
         page.set_input_files("#file", str(FIXTURE))
+        page.fill(
+            "#model", "test-model"
+        )  # no default model: Start would first load the list (Phase 16a)
         page.get_by_role("button", name="Accept settings & start").click()
         page.wait_for_url(re.compile(r"/jobs/[0-9a-f-]{36}$"))

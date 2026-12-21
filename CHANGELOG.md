@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **New meeting opens quietly.** It no longer fetches the model list and prices on every visit (two requests of
+  5-6 s each with OpenRouter). They load on the first click or keyboard focus in **3. Notes**, as before, and the
+  Model field says "Using your default model" until then. A meeting can start with the default model without the
+  list ever loading; with no default model set, Start loads the list, fills in the suggestion and asks you to
+  check it first (ADR-0056).
+
 ## [0.1.0] - 2026-10-31
 
 First release. MeetingMaster3 turns meeting audio, or an existing transcript, into a speaker-attributed

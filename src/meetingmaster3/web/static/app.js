@@ -150,6 +150,7 @@
       consented: "",
       modelNote: "",
       syncing: false, // the model list and prices are being fetched
+      modelsWanted: false, // Phase 16a: the list loads on first use of the Notes card, not on page load
       modelProblem: "",
       models: {},
       suggestedModel: "",
@@ -292,7 +293,23 @@
         this.refreshPicker();
       },
 
-      backendChanged() {
+      // The first click or focus in the Notes card loads the model list and prices, once per visit.
+      // The Language model drop-down waits for its own change (or blur), so choosing another
+      // backend as the first action sends one set of requests, not two.
+      wantModels(evt) {
+        if (this.modelsWanted) return;
+        if (evt && evt.type !== "focusout" && evt.target && evt.target.id === "backend") return;
+        this.modelsWanted = true;
+        return this.listModels(this.backendName, this.badge === "local");
+      },
+      get modelHint() {
+        if (this.modelsWanted) return "";
+        return this.field("model").value.trim()
+          ? "Using your default model. Click here to see other models and prices."
+          : "No default model is set. Click here to choose one.";
+      },
+
+      backendChanged(evt) {
         const sel = this.field("backend");
         const opt = sel.options[sel.selectedIndex];
         if (!opt) return;
@@ -300,6 +317,7 @@
         this.badge = opt.dataset.badge || "";
         this.needsConsent = opt.dataset.consent === "yes";
         this.field("model").value = opt.dataset.model || "";
+        if (evt && evt.type === "change") this.modelsWanted = true; // the user is in Notes now
         this.listModels(opt.value, this.badge === "local");
         if (this.needsConsent && this.consented !== opt.value) this.$refs.consent.showModal();
       },
@@ -315,6 +333,7 @@
       },
 
       async listModels(name, isLocal) {
+        if (!this.modelsWanted) return; // quiet until the user goes to Notes (Phase 16a)
         this.models = {};
         this.suggestedModel = "";
         this.modelNote = "";
@@ -347,6 +366,7 @@
 
       // The grouped drop-down (capable models, prices, recommendations) is rendered on the server.
       refreshPicker(name) {
+        if (!this.modelsWanted) return;
         const slot = document.getElementById("model-picker");
         if (!slot) return;
         const backend = name || this.backendName || this.field("backend").value;
@@ -415,6 +435,20 @@
         return opts;
       },
 
+      // No default model and the list never loaded: load it so the suggestion fills in, and ask
+      // the user to check it, instead of queueing a job that would fail after transcription.
+      async askForModel() {
+        await this.wantModels();
+        const input = this.field("model");
+        this.error = input.value.trim()
+          ? "No default model was set. We suggest " + input.value.trim() + "."
+          : "Choose a model before starting.";
+        this.errorHint = input.value.trim()
+          ? "Check the model in Notes, then press Start again."
+          : "Pick one from the list in Notes, or type a model id.";
+        input.focus();
+      },
+
       submit() {
         if (!this.hasSource || this.uploading) return;
         if (this.file !== null && this.hasLink) {
@@ -423,6 +457,10 @@
         }
         if (this.needsConsent && this.consented !== this.backendName) {
           this.$refs.consent.showModal();
+          return;
+        }
+        if (!this.modelsWanted && !this.field("model").value.trim()) {
+          this.askForModel();
           return;
         }
         if (this.modelProblem) {

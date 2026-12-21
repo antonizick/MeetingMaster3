@@ -237,6 +237,11 @@ Wherever you choose a cloud model (**New meeting**, **Settings → Language mode
 **Model** part of the review page's *Regenerate* and *Switch template* windows) there is a drop-down under the
 model box. It is built on the server, so every page shows the same list for the same backend.
 
+On **New meeting** the list is not fetched when the page opens, so the page appears at once. Your default backend and
+model are shown straight away, with the hint "Using your default model". The first click or keyboard focus in
+**3. Notes** loads the list, prices and recommendations (a few seconds with a cloud provider; a banner says so).
+You can start a meeting with the default model without ever opening Notes.
+
 * **Only capable models.** The list keeps models that write text, take and give text only, can be called as listed,
   have a context window big enough to summarise a meeting, and were not measured as unable to do the job. The
   line under the drop-down says how many are hidden; **Show all models (N hidden)** lists them too, each with the reason.

@@ -56,7 +56,8 @@
     </div>
   </section>
 
-  <section class="card stack" aria-labelledby="h-notes">
+  <section class="card stack" aria-labelledby="h-notes"
+           x-on:focusin="wantModels" x-on:click="wantModels">
     <h2 id="h-notes">3. Notes</h2>
     <div class="grid">
       <div class="field"><label for="template">Template</label>
@@ -74,7 +75,7 @@
       </div>
       <div class="field"><label for="backend">Language model</label>
         <div class="row">
-          <select id="backend" name="backend" x-on:change="backendChanged">
+          <select id="backend" name="backend" x-on:change="backendChanged" x-on:focusout="wantModels">
             {% for b in backends %}
             <option value="{{ b.name }}" data-badge="{{ b.badge }}"
                     data-consent="{{ 'yes' if b.requires_consent and not b.consent_remembered else 'no' }}"
@@ -97,6 +98,7 @@
                value="{{ default_backend.default_model or '' }}" aria-describedby="model-note"
                x-on:input="modelChanged" x-on:change="modelChanged"
                x-bind:aria-invalid="modelProblem ? 'true' : 'false'">
+        <p class="hint" x-show="!modelsWanted" x-text="modelHint"></p>
         <div id="model-picker" class="stack"></div>
         <p id="model-note" class="hint" aria-live="polite" x-bind:class="modelProblem && 'error-text'" x-text="modelNote"></p>
       </div>

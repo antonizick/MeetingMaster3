@@ -26,7 +26,9 @@ as in the US). A date without a year takes the current year, or last year if tha
 appears under the Date field until you change it. Your own edit always wins.
 Then choose:
 - **Template** (favourites first; invalid templates are listed but disabled, with the first problem).
-- **Language model** and model. The badge says `local` or `cloud: <provider>`. Choosing a cloud backend opens a
+- **Language model** and model. The list of models and prices is fetched only when you first click or tab into
+  this card, so the page opens at once; until then the default model is used.
+  The badge says `local` or `cloud: <provider>`. Choosing a cloud backend opens a
   dialog explaining that the transcript text (not the audio) would be sent; *Use a local model* goes back.
   For a local backend the list only offers models that can write notes. Embedding models (such as
   `nomic-embed-text`, used for search) and models whose context window is too small are left out. When no

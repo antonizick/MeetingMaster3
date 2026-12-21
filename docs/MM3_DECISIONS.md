@@ -1789,6 +1789,7 @@ include conversations; filtering them apart is a possible follow-up. The templat
 | Load on page load, but later or at low priority | Small change | Same traffic on every visit |
 **Decision.** The first click **or keyboard focus** inside Notes loads the list, once per page visit. Page load, file choice, audio/import and diarization changes no longer do. The default backend, model, badge and consent state come from the settings. Focus counts as well as clicks so that keyboard users can reach the list.
 **Consequences.** The page no longer warns about an unusable default model before Notes is opened: the server's check still covers local models, and an empty model field is handled at submit. A cache stays possible later.
+**Implementation note (Phase 16a, 2026-12-21).** `uploader.modelsWanted` gates `listModels()` and `refreshPicker()` in `app.js`; `wantModels()` opens the gate on `focusin`/`click` in the Notes section. The Language model drop-down defers to its own `change`/`focusout`, so choosing another backend first sends one set of requests. With an empty model field and a closed gate, `submit()` loads the list, fills the suggestion, focuses Model and asks the user to press Start again. Merging the JSON and HTML requests into one is a possible follow-up.
 
 ## ADR-0057: Ask AI about one meeting on the review page (planning, Phase 16b)
 **Recorded.** 2026-12-21 15:04 CST
