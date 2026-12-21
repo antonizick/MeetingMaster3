@@ -59,6 +59,8 @@ Lightweight ADRs. Append new decisions at the bottom, and never rewrite history:
 | ADR-0053 | 2026-10-26 17:11 CDT | Adopt the PhaseHypervisor hands-off phase contract and ADR-0004 git rules | Accepted | n/a (PHX Phase 09) |
 | ADR-0054 | 2026-10-31 11:28 CDT | Adopt the generated visual timeline (`scripts/phase_timeline.py`) | Accepted | n/a (PHX Phase 12c) |
 | ADR-0055 | 2026-10-31 14:46 CDT | Personal paths in `CLAUDE.md` move to untracked `CLAUDE.local.md`; process files keep them | Accepted (recommended default; owner may override) | n/a |
+| ADR-0056 | 2026-12-21 15:04 CST | New meeting loads the model list and prices on the first click or focus in its Notes card, not on page load; no server-side cache | Accepted (planning) | 16a |
+| ADR-0057 | 2026-12-21 15:04 CST | Ask AI about one meeting: a side-panel chat on the review page with New meeting's default model, the note-writing consent, and history per meeting in `mm3.db` | Accepted (planning) | 16b |
 
 ---
 
@@ -1775,3 +1777,28 @@ include conversations; filtering them apart is a possible follow-up. The templat
 | C. Scrub every file and rewrite git history | No personal path anywhere | Breaks the phase workflow, which depends on those paths (`/phase`, shared instructions, PhaseHypervisor); a history rewrite is a force-push |
 **Decision.** Option B. The process files (plan, ADRs, prompts, `.claude/commands/`) keep their paths: they are the project's build history, the paths reveal a username and a folder layout but no secret, and the repository starts **private**.
 **Consequences.** If the owner later makes the repository public, git history still contains the paths. Publishing a fresh single-commit history, or rewriting history, would remove them, but each is a force-push or a new repository and needs the owner's explicit confirmation. Undo: restore the four lines from git history and delete `CLAUDE.local.md`.
+
+## ADR-0056: New meeting loads the model list on first use of Notes (planning, Phase 16a)
+**Recorded.** 2026-12-21 15:04 CST
+**Context.** New meeting is the landing page. Each visit fetched the default backend's model list and prices twice (5-6 s each, measured with OpenRouter), although the default model needs no list. Nick asked for the fetch to happen only when the user clicks in the Notes card.
+**Options considered.**
+| Option | Pros | Cons |
+|---|---|---|
+| Load on the first click or focus in Notes (chosen) | What Nick asked for; no request for most meetings; data is fresh when it is wanted | The user who opens Notes still waits a few seconds |
+| Cache the list on the server and refresh in the background | Notes opens at once too | Still contacts the provider unasked; needs expiry rules; prices can be stale |
+| Load on page load, but later or at low priority | Small change | Same traffic on every visit |
+**Decision.** The first click **or keyboard focus** inside Notes loads the list, once per page visit. Page load, file choice, audio/import and diarization changes no longer do. The default backend, model, badge and consent state come from the settings. Focus counts as well as clicks so that keyboard users can reach the list.
+**Consequences.** The page no longer warns about an unusable default model before Notes is opened: the server's check still covers local models, and an empty model field is handled at submit. A cache stays possible later.
+
+## ADR-0057: Ask AI about one meeting on the review page (planning, Phase 16b)
+**Recorded.** 2026-12-21 15:04 CST
+**Context.** Nick wants to question a single meeting while reviewing it, with the model that is the default on New meeting. The Ask-AI page (ADR-0049, ADR-0051) answers across meetings from excerpts, has its own default model and consent switch, and saves each answer as a vault note.
+**Options considered.**
+| Question | Options | Choice |
+|---|---|---|
+| Cloud consent | Reuse note consent; ask once per chat; reuse the Ask-AI switch | **Reuse note consent** (Nick): it is the same data, one meeting's transcript, sent to the same provider |
+| History | Per meeting in the local database; temporary; a vault note | **Per meeting in the local database** (Nick): useful answers survive and the vault stays uncluttered |
+| Window | Side panel; pop-up dialog; separate browser window | **Side panel** (Nick): the note, transcript and player stay usable |
+| Engine | A new single-meeting chat; the Ask-AI pipeline limited to one meeting | **A new chat**: the whole note and transcript usually fit, so searching excerpts would lose context |
+**Decision.** As chosen above. The model is `llm.default_backend` with its `default_model`, read at each question, never the note's own model or the `ask.*` defaults. A backend without remembered consent needs one checkbox per chat, enforced on the server. When a meeting exceeds the model's window, the whole note and the best-matching transcript parts are sent, and the answer says so. History can be cleared per meeting or for all meetings.
+**Consequences.** `consent_remembered` now also covers chat about a meeting, so its label, the spec (S6, R34) and the privacy guide must say so. `mm3.db` holds another copy of meeting content (migration 6). Each cloud question resends the meeting, so cost grows with meeting length and number of questions.
