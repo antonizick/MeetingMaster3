@@ -45,11 +45,13 @@ from meetingmaster3.web.api.imports import ACCEPT as IMPORT_ACCEPT
 from meetingmaster3.web.api.jobs import get_runner
 from meetingmaster3.web.api.speakers import _read as read_json_file
 from meetingmaster3.web.paging import (
-    JOBS_PER_PAGE,
+    JOBS_PER_PAGE_CHOICES,
+    JOBS_PER_PAGE_COOKIE,
     NOTES_PER_PAGE,
     page_params,
     pager,
     paginate,
+    parse_jobs_per_page,
     parse_page,
     picker_context,
     with_params,
@@ -621,10 +623,31 @@ async def import_check_submit(request: Request, job_id: str) -> Response:
 # -- recent meetings -------------------------------------------------------------------------------
 
 
+def _jobs_per_page(request: Request) -> int:
+    """Jobs shown per page: this request's ``jobs_per``, else the remembered cookie, else 10."""
+    return parse_jobs_per_page(
+        request.query_params.get("jobs_per"), request.cookies.get(JOBS_PER_PAGE_COOKIE)
+    )
+
+
+def _remember_jobs_per_page(request: Request, response: HTMLResponse) -> HTMLResponse:
+    """Remember a chosen page size in this browser (a year) so it persists across visits."""
+    if "jobs_per" in request.query_params:
+        response.set_cookie(
+            JOBS_PER_PAGE_COOKIE,
+            str(_jobs_per_page(request)),
+            max_age=365 * 24 * 3600,
+            samesite="lax",
+            httponly=True,
+        )
+    return response
+
+
 def _jobs_section(request: Request) -> dict[str, Any]:
     runner = get_runner(request)
     params = page_params(request.query_params)
-    page = paginate(runner.jobs.count_jobs(), parse_page(params.get("jobs_page")), JOBS_PER_PAGE)
+    per_page = _jobs_per_page(request)
+    page = paginate(runner.jobs.count_jobs(), parse_page(params.get("jobs_page")), per_page)
     jobs = [j.to_dict() for j in runner.jobs.list_jobs(None, limit=page.size, offset=page.offset)]
     for job in jobs:
         job["resumable"] = views.is_resumable(job["status"])
@@ -632,6 +655,8 @@ def _jobs_section(request: Request) -> dict[str, Any]:
     own = {k: v for k, v in params.items() if k != "jobs_page"}
     return {
         "jobs": jobs,
+        "jobs_per_page": per_page,
+        "jobs_per_page_choices": JOBS_PER_PAGE_CHOICES,
         "jobs_qs": with_params("", {**own, "jobs_page": str(page.number)}),
         "jobs_pager": pager(
             page,
@@ -708,22 +733,27 @@ async def recent_page(request: Request) -> HTMLResponse:
     params = page_params(request.query_params)
     root = resolve_vault_root(_settings(request).vault.path)
     listing = await asyncio.to_thread(browse, root, params.get("dir", ""))
-    return render(
+    return _remember_jobs_per_page(
         request,
-        "meetings.html",
-        {
-            "active": "recent",
-            "rename_recoveries": getattr(request.app.state, "rename_recoveries", []),
-            **_jobs_section(request),
-            **_notes_section(request),
-            **picker_context(listing, params),
-        },
+        render(
+            request,
+            "meetings.html",
+            {
+                "active": "recent",
+                "rename_recoveries": getattr(request.app.state, "rename_recoveries", []),
+                **_jobs_section(request),
+                **_notes_section(request),
+                **picker_context(listing, params),
+            },
+        ),
     )
 
 
 @router.get("/ui/meetings/jobs", response_class=HTMLResponse)
 async def meetings_jobs_partial(request: Request) -> HTMLResponse:
-    return render(request, "partials/meetings_jobs.html", _jobs_section(request))
+    return _remember_jobs_per_page(
+        request, render(request, "partials/meetings_jobs.html", _jobs_section(request))
+    )
 
 
 @router.get("/ui/meetings/notes", response_class=HTMLResponse)

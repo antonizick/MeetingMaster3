@@ -14,6 +14,8 @@ from urllib.parse import urlencode
 
 JOBS_PER_PAGE = 10
 NOTES_PER_PAGE = 10
+JOBS_PER_PAGE_CHOICES = (10, 25, 50, 100)
+JOBS_PER_PAGE_COOKIE = "mm3_jobs_per_page"
 BROWSE_PER_PAGE = 25
 MAX_PAGE = 100_000  # a guard against absurd ``?page=`` values, not a real limit
 
@@ -45,6 +47,18 @@ class Page:
     @property
     def last(self) -> int:
         return min(self.offset + self.size, self.total)
+
+
+def parse_jobs_per_page(*raws: str | None) -> int:
+    """The first of ``raws`` (query value, then cookie) that is an allowed Jobs page size."""
+    for raw in raws:
+        try:
+            value = int(raw) if raw is not None else 0
+        except ValueError:
+            continue
+        if value in JOBS_PER_PAGE_CHOICES:
+            return value
+    return JOBS_PER_PAGE
 
 
 def parse_page(raw: str | None) -> int:

@@ -400,3 +400,5 @@ ul.plain li.note-row:not(.orphan) { display: flex; align-items: baseline; gap: 0
 @media (max-width: 40rem) {
   ul.plain li.note-row:not(.orphan) { flex-wrap: wrap; white-space: normal; }
 }
+.jobs-per { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }
+.jobs-per select { width: auto; padding: 0.25rem 0.5rem; }

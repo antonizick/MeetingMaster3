@@ -192,3 +192,20 @@ def test_browse_pages_a_folder_in_25s_and_keeps_the_deep_link(ui: TestClient, va
     assert second.count("📝") == 5 and "<html" not in second
     # Every link carries the folder, and the plain link works without JavaScript.
     assert 'href="/meetings?dir=Meetings&amp;browse_page=2"' in page
+
+
+def test_jobs_per_page_choice_is_offered_and_remembered(ui: TestClient) -> None:
+    add_jobs(ui, 30)
+    page = ui.get("/meetings").text
+    assert 'id="jobs-per"' in page and page.count('id="job-row-') == 10
+    for n in (10, 25, 50, 100):
+        assert f'<option value="{n}"' in page
+    r = ui.get("/ui/meetings/jobs?jobs_per=25")
+    assert r.text.count('id="job-row-') == 25 and '<option value="25" selected' in r.text
+    assert "mm3_jobs_per_page=25" in r.headers["set-cookie"]
+    # the choice persists on later visits without any query parameter
+    assert ui.get("/meetings").text.count('id="job-row-') == 25
+    # junk keeps the remembered choice rather than erroring
+    assert ui.get("/ui/meetings/jobs?jobs_per=7").text.count('id="job-row-') == 25
+    ui.cookies.clear()
+    assert ui.get("/meetings").text.count('id="job-row-') == 10
