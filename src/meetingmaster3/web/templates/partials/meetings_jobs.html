@@ -3,12 +3,12 @@
   <h2 id="h-jobs" tabindex="-1">Jobs</h2>
   {% if jobs %}
   <div class="table-wrap">
-  <table>
+  <table class="jobs-table">
     <thead><tr><th scope="col">Meeting</th><th scope="col">Date</th><th scope="col">Template</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
     {% for j in jobs %}
     <tr id="job-row-{{ j.id }}">
-      <th scope="row"><a href="/jobs/{{ j.id }}">{{ j.label }}</a></th>
+      <th scope="row" class="job-name"><a href="/jobs/{{ j.id }}" title="{{ j.label }}">{{ j.label }}</a></th>
       <td>{{ j.meeting_date or '' }}</td>
       <td>{{ j.options.get('template') or '' }}</td>
       <td><span class="badge status-{{ j.status }}">{{ STATUS_LABELS.get(j.status, j.status) }}</span></td>

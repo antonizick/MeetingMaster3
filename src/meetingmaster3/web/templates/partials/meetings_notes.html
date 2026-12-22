@@ -19,7 +19,7 @@
   {% endif %}
   <ul class="plain">
     {% for n in notes %}
-    <li>
+    <li class="note-row{% if n.orphan %} orphan{% endif %}">
       {% if n.orphan %}
       <span>{{ n.title or n.note_path }}</span>
       <span class="muted">{{ n.date or '' }}</span>
@@ -43,9 +43,9 @@
       {% else %}<span class="muted">No matching note in your vault</span> ·{% endif %}
       {% endif %}
       {% else %}
-      <a href="{{ n.preview_link }}">{{ n.title or n.note_path }}</a>
-      <span class="muted">{{ n.date or '' }}</span> ·
-      <a href="{{ n.obsidian_link }}">Open in Obsidian</a> ·
+      <a class="note-title" href="{{ n.preview_link }}" title="{{ n.title or n.note_path }}">{{ n.title or n.note_path }}</a>
+      <span class="muted note-date">{{ n.date or '' }}</span>
+      <a class="note-act" href="{{ n.obsidian_link }}">Open in Obsidian</a>
       {% endif %}
       <button class="link" hx-post="/ui/recent/remove{{ notes_qs }}" hx-vals='{{ {"path": n.note_path}|tojson }}'
               hx-target="#sec-notes" hx-swap="outerHTML"

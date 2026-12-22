@@ -19,6 +19,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (R34, ADR-0057).
 
 ### Changed
+- **Meetings page is one line per row.** Each job and each note now fits on a single line (long titles are cut with an ellipsis, the full title shows on hover), and the centre panel on the Meetings page is wider (80rem).
 - *Remember my consent* on a cloud backend now also covers **Ask AI** on a meeting (the same meeting text, to the
   same provider); the Settings label says so.
 - *Export all app data* includes the meeting chats.
