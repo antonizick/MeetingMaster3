@@ -26,6 +26,8 @@
   </div>
   {% endif %}
   {% if jobs or jobs_per_page != 10 %}
+  <div class="jobs-foot">
+  {% if jobs %}{{ pager(jobs_pager, "#sec-jobs", "h-jobs") }}{% endif %}
   <form class="jobs-per" method="get" action="/meetings" hx-get="/ui/meetings/jobs" hx-trigger="change from:#jobs-per" hx-target="#sec-jobs" hx-swap="outerHTML">
     <label for="jobs-per">Show</label>
     <select id="jobs-per" name="jobs_per">
@@ -34,8 +36,7 @@
     <span class="muted">meetings per page</span>
     <noscript><button type="submit">Apply</button></noscript>
   </form>
+  </div>
   {% endif %}
-  {% if jobs %}
-  {{ pager(jobs_pager, "#sec-jobs", "h-jobs") }}
-  {% else %}<p class="muted">Nothing yet. <a href="/">Start with a new meeting.</a></p>{% endif %}
+  {% if not jobs %}<p class="muted">Nothing yet. <a href="/">Start with a new meeting.</a></p>{% endif %}
 </section>
