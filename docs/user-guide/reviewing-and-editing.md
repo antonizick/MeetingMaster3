@@ -156,6 +156,45 @@ up (with *reduce motion* set in your system, the stripes stop but the clock stil
 - **Cancel the switch** stops the model call at once. Nothing is written or archived until you apply a preview.
 - Only one long action runs per note at a time.
 
+## Ask AI about this meeting
+
+**Ask AI** (in the toolbar, also on read-only notes) opens a panel on the right where you can ask
+questions about **this meeting only**, for example "What did Bob agree to do?" or "Was the budget
+discussed?". The note, the transcript and the player stay usable beside it.
+
+![Ask AI about this meeting](../assets/15-ask-ai-panel.png)
+
+- **Which model answers.** The default model of **New meeting → 3. Notes**: the default backend
+  in Settings → Language models and that backend's default model. The panel names it, with a
+  *local* or *cloud* badge. Change the default in Settings and the next question uses the new one.
+  It is not the model that wrote the note, and not the Ask-AI page's own model. Opening the panel
+  sends nothing to any provider.
+- **What it reads.** The note and the companion transcript as they are saved in the vault, read
+  again for each question. With unsaved edits in the editor the panel says that answers use the
+  saved note. The answer says plainly when the meeting does not cover a question.
+- **Times.** Times in an answer, such as `[12:34]`, are buttons: click one to play the recording
+  from there. Times the model made up (not in the transcript) are removed. Imported transcripts
+  without times get answers without times.
+- **Long meetings.** When the meeting is too long for the model to read in full, it reads the whole
+  note and the transcript parts that best match your question, and the answer ends with a line
+  that says so. A local model reads about 40 minutes of speech in full (it is capped at
+  `generation.max_context`); cloud models usually read the whole meeting. If the transcript is
+  missing, the model reads the note alone, and says so.
+- **Keys.** Enter sends, Shift+Enter starts a new line, **Stop** ends an answer and puts your
+  question back in the box, **Copy** copies an answer as Markdown, and Escape closes the panel.
+  The player keys (Space, J, K, L) do nothing while you type in the box.
+- **Cloud models.** If *Remember my consent* is on for that backend (the same switch that lets it
+  write notes), nothing more is asked. Otherwise the panel shows a box to tick once per chat:
+  until it is ticked, nothing is sent. Each question sends the meeting's note and transcript
+  again, so a long cloud chat costs more than one question.
+- **While a meeting is being processed**, a local model waits for it to finish; the panel says so,
+  and **Stop** works.
+- **History.** The conversation is kept on this computer (in `mm3.db`, never in the vault) and is
+  there when you reopen the meeting. **Clear chat** deletes it. Settings → Privacy has **Delete
+  all meeting chats**.
+
+For questions across all your meetings, use the [Ask-AI page](search-and-ask.md#ask-ai).
+
 ## Renaming speakers
 
 **Rename speakers…** lists the speakers of the transcript. Change a name, or empty it to go back to

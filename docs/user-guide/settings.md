@@ -42,7 +42,7 @@ The backends that write your notes, their connection tests and the recommendatio
 * **AWS keys for Bedrock:** the access key ID and secret access key of the IAM user you made for MeetingMaster3. Write-only like every key here (never shown again; *Remove the saved value* removes both), stored in `config.yaml`, removed from logs. Leave them empty to use an AWS profile or the standard AWS variables. How to create them: [Setting up AWS Bedrock, step by step](llm-backends.md#setting-up-aws-bedrock-step-by-step); for OpenRouter, [Setting up OpenRouter](llm-backends.md#setting-up-openrouter-step-by-step).
 * **API keys are write-only**: type a new key to replace the old one, or tick *Remove the saved key*. A stored key is never displayed.
 * **Test** tries the connection. In the form, **Load models** shows a drop-down of the models that can write notes (cloud backends with prices, an estimated cost and Best value / Best quality badges; **Show all models** reveals the rest). Choosing one fills the **Default model** box, which still accepts any id you type. See [Choosing a model](llm-backends.md#choosing-a-model-the-picker-prices-and-recommendations).
-* **Remember my consent** (cloud backends) skips the per-meeting question. **Revoke consent** brings the question back (and also withdraws the search-indexing permission below).
+* **Remember my consent** (cloud backends) skips the per-meeting question, and the tick in **Ask AI** on a meeting's review page (which sends that meeting's note and transcript; Phase 16b). **Revoke consent** brings the question back (and also withdraws the search-indexing permission below).
 * **Allow search indexing with this backend's embeddings** (cloud backends, Phase 15i): only matters if you pick this backend as the embedder in *Search & Ask-AI*. Indexing then sends the full text of every meeting, and each search sends the query, to the provider. Off by default and separate from the consent above. The backend list says *Search indexing allowed* when it is on.
 * **Always allow Ask-AI to send meeting excerpts to this backend** (cloud backends, Phase 15j): skips the per-question tick on the Ask-AI page (and `--allow-cloud` for `mm3 ask`). Each question then sends excerpts of up to *Most meetings read per question* meetings to the provider. Off by default; neither switch above covers it, and it covers nothing else. The backend list says *Ask-AI always allowed*. *Revoke consent* turns it off with the others.
 * The **default backend** is what a new meeting uses. You cannot remove the default; choose another first.
@@ -60,13 +60,14 @@ The meeting index behind the **Search** and **Ask-AI** pages, and the Ask-AI age
   what the current setting would delete at the next check, and **Delete it now** does it. Pin a meeting's audio on its own page to keep it.
 * **Voiceprints**: the opt-in switch, the list of remembered voices (delete one at a time), and **Delete all voiceprints**, which asks you to
   confirm in a second step. The matching threshold and margin are under *Advanced*. See [`speakers.md`](speakers.md).
+* **Meeting chats**: how many **Ask AI** messages are kept, about how many meetings, and **Delete all meeting chats** (asks first). Each meeting's panel also has **Clear chat**.
 * **Network exposure** shows the address the app listens on and warns if it is not loopback. It is read-only on purpose: change `server.host`
   in the config file if you really mean to.
 
 ## About & diagnostics
 The same checks as `mm3 doctor`, the version, and where the config file, data, models, database and logs live. **Copy** puts a path on your
 clipboard; **Open the config folder** launches your file manager (native installs only, not in Docker). **Export all app data** downloads a zip of
-the database (as JSON), your settings with every secret masked, and each meeting's working files. Audio and voiceprints are not in it.
+the database (as JSON, including the meeting chats), your settings with every secret masked, and each meeting's working files. Audio and voiceprints are not in it.
 
 ## Ratings and export
 After a note is written, the completion page has a **Download** menu (note, transcript, plain-text transcript, or everything in a zip, with the audio

@@ -24,6 +24,7 @@ leave your machine. Final inventory as of Phase 15 (2026-10-12); the threat mode
 | Logs | The terminal (stderr) of `mm3 serve`; secrets are redacted and transcript text is not logged at the default level. Nothing is written to a log file unless you redirect it |
 | Search index (Phase 15i) | `$XDG_DATA_HOME/meetingmaster3/search.db` (mode `0600`, never in the vault): a copy of the text of every meeting note (by section, AI Recommendations left out) and companion transcript (in windows with times and speaker names), each meeting's title, date, participants and named speakers, file paths and hashes, and the passages' meaning vectors (float numbers from the embedding model). Derived from the vault, so it can be deleted at any time: Settings → Search & Ask-AI → **Delete index** removes the file and its `-wal`/`-shm` files and turns indexing off; deleting the file by hand works too. SQLite `secure_delete` overwrites the text of meetings dropped from the index. |
 | Ask-AI answers (Phase 15j) | In the vault, `MM3 Answers/` by default (`ask.answers_subfolder`): one note per answer with the question, the answer, a table of the cited meetings (dates, attendees, people and stated roles), short findings and quotes from them, and how it was answered (searches, model, time). In `mm3.db` (`answers` and `answer_sources` tables): the question, when it was asked, backend and model, the note's path, the cited meeting ids, titles and dates, and the short findings. Delete an answer from the app (removes both) or delete the note in Obsidian and press *Forget*. *Keep every answer* off (`ask.keep_history`) keeps nothing. Answers are not indexed for search. |
+| Meeting chats (Phase 16b) | Local SQLite only (`mm3.db`, table `meeting_chats`): each question asked with **Ask AI** on a meeting's review page and its answer, with the meeting id, backend, model, time and the "too long to read in full" line if there was one. Never written to the vault and never indexed for search. **Clear chat** in the panel deletes one meeting's chat; Settings → Privacy → **Delete all meeting chats** deletes every one. Both really delete (SQLite `secure_delete`, then the WAL is truncated). A cancelled or failed question is not stored. Included in *Export all app data*. |
 | Templates | Your vault's templates folder (`MeetingMaster3/templates/`); `templates.installed.json` in the app data folder records only file hashes, to avoid overwriting your edits. |
 
 ## Exports
@@ -58,6 +59,14 @@ leave your machine. Final inventory as of Phase 15 (2026-10-12); the threat mode
   passages of up to `ask.max_meetings` (25) meetings, with their titles, dates, participants, named speakers and
   Meeting Context sections, are sent to the provider. Consent for writing notes does not cover Ask-AI. The default is the
   local model, which sends nothing.
+- **A meeting's note and transcript sent to a cloud model by Ask AI on its review page** (Phase 16b), only if New
+  meeting's default backend is a cloud backend **and** either its note-writing consent is remembered (*Remember my
+  consent*, `consent_remembered`: the same data, one meeting's transcript, to the same provider) or you tick the box in
+  the panel, once per chat. The tick counts only for the backend it was given for: if the default backend changes, you
+  are asked again. Each question sends that meeting's whole note and transcript (or, for a meeting too long for the
+  model, the note and the parts that best match), the meeting's title, date, participants and speakers, the earlier
+  questions and answers of that chat, and the question. Nothing about other meetings is sent. The Ask-AI page's
+  *Always allow Ask-AI* switch does not cover this. With a local default model nothing leaves the machine.
 - **A request to grok.com when you import a Grok share link** (Phase 15l), only when you paste a share link and start
   that import. MeetingMaster3 makes one HTTPS request to `grok.com` for that one shared conversation. Grok sees the share's id,
   your IP address, the time and the user agent `MeetingMaster3/<version> (Grok share import)`. Nothing from your vault or
@@ -74,7 +83,7 @@ pyannote.audio 4 would send model names, audio durations and speaker counts to `
 (`HF_HUB_DISABLE_TELEMETRY=1`, `DO_NOT_TRACK=1`).
 
 ## Your controls
-Delete the search index (Settings → Search & Ask-AI), delete any meeting's audio, pin audio to keep it, list and delete voiceprints or wipe the store, and
+Delete the search index (Settings → Search & Ask-AI), clear a meeting's Ask AI chat or delete all of them (Settings → Privacy), delete any meeting's audio, pin audio to keep it, list and delete voiceprints or wipe the store, and
 set the audio retention period (forever / N days / delete after write).
 
 **Voiceprints.** Voice recognition is off unless you set `privacy.voiceprints_enabled: true`. While it

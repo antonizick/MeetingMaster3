@@ -51,6 +51,15 @@
   {% else %}<p class="muted">No voiceprints are stored.</p>{% endif %}
 </section>
 
+<section class="card stack" aria-labelledby="h-chats">
+  <h2 id="h-chats">Meeting chats</h2>
+  <p class="hint">Questions and answers from <strong>Ask AI</strong> on a meeting's review page are kept in this computer's database (not in your vault) so the conversation is there when you reopen the meeting. Each meeting's panel has <strong>Clear chat</strong>.</p>
+  {% if chats.messages %}
+    <p id="chats-count">{{ chats.messages }} message{{ '' if chats.messages == 1 else 's' }} about {{ chats.meetings }} meeting{{ '' if chats.meetings == 1 else 's' }}.</p>
+    <div><button class="danger" id="chats-delete" hx-post="/settings/privacy/chats/delete" hx-target="#tab-body" hx-swap="innerHTML" hx-confirm="Delete all {{ chats.messages }} meeting chat messages? This cannot be undone. Notes and transcripts are not affected.">Delete all meeting chats</button></div>
+  {% else %}<p class="muted" id="chats-count">No meeting chats are stored.</p>{% endif %}
+</section>
+
 <section class="card stack" aria-labelledby="h-bind">
   <h2 id="h-bind">Network exposure</h2>
   <dl class="facts"><dt>Listening on</dt><dd><code>{{ host }}</code></dd></dl>

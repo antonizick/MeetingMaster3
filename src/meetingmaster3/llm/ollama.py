@@ -23,6 +23,7 @@ from meetingmaster3.llm.base import (
     GenerateResult,
     ModelInfo,
     Usage,
+    check_answer,
     check_vectors,
     connection_failure,
     embed_unsupported,
@@ -148,6 +149,7 @@ class OllamaBackend:
         async with self._client(req.timeout) as client:
             request = client.build_request("POST", "/api/chat", json=self._payload(req, True))
             resp = await send(client, request, PROVIDER, stream=True)
+            streamed = False
             try:
                 async for line in resp.aiter_lines():
                     if not line.strip():
@@ -161,8 +163,11 @@ class OllamaBackend:
                     if err := event.get("error"):
                         raise self._stream_error(str(err))
                     if piece := event.get("message", {}).get("content"):
+                        streamed = streamed or bool(piece.strip())
                         yield piece
                     if event.get("done"):
+                        # An empty answer cut off by the output limit is an error (ADR-0045).
+                        check_answer(PROVIDER, "x" if streamed else "", event.get("done_reason"))
                         return
             except httpx.HTTPError as exc:
                 raise error_from_exception(PROVIDER, exc) from exc

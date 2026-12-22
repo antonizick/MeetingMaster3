@@ -207,6 +207,9 @@ class TaskRegistry:
     def get(self, task_id: str) -> LongTask | None:
         return self._tasks.get(task_id)
 
+    def running(self) -> list[LongTask]:
+        return [t for t in self._tasks.values() if t.state is TaskState.RUNNING]
+
     def for_note(self, mm3_id: str) -> LongTask | None:
         task_id = self._by_note.get(mm3_id)
         return self._tasks.get(task_id) if task_id else None

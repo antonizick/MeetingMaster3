@@ -155,7 +155,13 @@ def test_export_all_has_no_secrets_audio_or_voiceprints(ui: TestClient) -> None:
     assert b"Ana Voiceprint" not in blob
     assert b"0.123456789" not in blob and not any("embeddings" in n for n in names)
     tables = {n.split("/")[-1] for n in names if n.startswith("database/")}
-    assert tables == {"jobs.json", "job_stages.json", "recent_meetings.json", "feedback.json"}
+    assert tables == {
+        "jobs.json",
+        "job_stages.json",
+        "recent_meetings.json",
+        "feedback.json",
+        "meeting_chats.json",
+    }
     assert json.loads(z.read("database/feedback.json"))[0]["value"] == 3
     assert json.loads(z.read("settings.json"))["secrets"]["hf_token"] == "********"
     assert settings.secrets.hf_token is not None

@@ -115,6 +115,13 @@ example:
 > How many times have we discussed the vendor contract? Who was principally in those discussions
 > and what was their role? Also make a table of all the meetings, their dates and the attendees.
 
+### Which Ask to use
+
+| You want to… | Use |
+|---|---|
+| Ask about **one** meeting while you review it ("what did Bob agree to?") | **Ask AI** on the meeting's review page: reads that meeting's whole note and transcript, keeps a chat per meeting, uses New meeting's default model ([details](reviewing-and-editing.md#ask-ai-about-this-meeting)) |
+| Ask across **all** your meetings ("how often did we discuss the vendor contract?") | The **Ask-AI** page: searches every meeting, reads the relevant ones, saves each answer as a note in `MM3 Answers/` |
+
 ### How it answers
 1. **Plans searches.** The model turns your question into a few short searches (other words for
    the topic, names, projects). If you name a time ("since September", "last quarter") it may also

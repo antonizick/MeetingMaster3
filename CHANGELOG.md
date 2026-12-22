@@ -7,7 +7,23 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Ask AI about this meeting.** An **Ask AI** button on the review page opens a side panel beside the transcript
+  and the note. Ask questions about that one meeting; answers come only from its note and transcript, from New
+  meeting's default model (named in the panel with a local/cloud badge), and say plainly when something was not
+  discussed. Times in an answer play the recording from there; times the model made up are removed. A meeting too
+  long for the model is read as the whole note plus the most relevant parts of the transcript, and the answer says
+  so. Enter sends, Shift+Enter adds a line, **Stop** puts the question back, **Copy** copies an answer. Cloud models
+  use the note-writing consent (*Remember my consent*) or a tick once per chat. The chat is kept per meeting on this
+  computer (never in the vault): **Clear chat** in the panel, **Delete all meeting chats** in Settings → Privacy
+  (R34, ADR-0057).
+
 ### Changed
+- *Remember my consent* on a cloud backend now also covers **Ask AI** on a meeting (the same meeting text, to the
+  same provider); the Settings label says so.
+- *Export all app data* includes the meeting chats.
+- Ollama: an empty answer cut off by the output limit is now reported as an error while streaming too, as the
+  other backends already did (ADR-0045).
 - **New meeting opens quietly.** It no longer fetches the model list and prices on every visit (two requests of
   5-6 s each with OpenRouter). They load on the first click or keyboard focus in **3. Notes**, as before, and the
   Model field says "Using your default model" until then. A meeting can start with the default model without the

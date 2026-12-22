@@ -36,7 +36,7 @@
       <p class="hint">Only if the server cannot report it and, for Bedrock, the model is not in the app's table (the Test button says so).</p>
       {% if e.context_window %}<p class="error-text" role="alert">{{ e.context_window }}</p>{% endif %}</div>
   </div>
-  <label class="check"><input type="checkbox" name="consent_remembered" value="1"{% if (s.get('consent_remembered') if s else cfg.consent_remembered) %} checked{% endif %}> Remember my consent to send transcripts to this backend</label>
+  <label class="check"><input type="checkbox" name="consent_remembered" value="1"{% if (s.get('consent_remembered') if s else cfg.consent_remembered) %} checked{% endif %}> Remember my consent to send transcripts to this backend (for writing notes and for Ask AI on a meeting)</label>
   <p class="hint">For cloud backends only. Without it, each meeting asks before the transcript leaves this computer.</p>
   <label class="check"><input type="checkbox" name="ask_consent_remembered" value="1"{% if (s.get('ask_consent_remembered') if s else cfg.ask_consent_remembered) %} checked{% endif %} aria-describedby="b-ask-hint"> Always allow Ask-AI to send meeting excerpts to this backend</label>
   <p class="hint" id="b-ask-hint">For cloud backends only. Without it, each question on the <a href="/ask">Ask-AI</a> page needs its own tick before excerpts of the matching meetings (up to the “most meetings read” setting) are sent. Remembering consent for notes does not cover Ask-AI.</p>

@@ -28,7 +28,7 @@ from meetingmaster3.vault.picker import read_identity
 
 KINDS = ("note", "transcript", "txt", "zip")
 #: Tables included in "Export all app data". Voiceprint tables are deliberately absent.
-EXPORT_TABLES = ("jobs", "job_stages", "recent_meetings", "feedback")
+EXPORT_TABLES = ("jobs", "job_stages", "recent_meetings", "feedback", "meeting_chats")
 ARTIFACT_SUFFIXES = (".json", ".md", ".txt", ".srt", ".vtt")
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 _UNSAFE = re.compile(r'[\\/:*?"<>|\x00-\x1f]')

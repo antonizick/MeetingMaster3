@@ -53,6 +53,11 @@ section, search every meeting by meaning, and ask questions across all of them. 
   answer is saved as a linked note in `MM3 Answers/`.
 
   ![The Ask-AI page: a cited answer with the table of meetings built from the files](docs/assets/11-ask.png)
+- **Ask AI about one meeting while you review it**: an **Ask AI** panel beside the note answers from that
+  meeting's note and transcript only, with your default notes model, times you can click to play the
+  recording, and a chat that is kept for the meeting ([guide](docs/user-guide/reviewing-and-editing.md#ask-ai-about-this-meeting)).
+
+  ![Ask AI about this meeting: a side panel beside the transcript and the note](docs/assets/15-ask-ai-panel.png)
 - **Start from text instead of audio.** Import an AI conversation exported as Markdown (even a Grok voice-mode
   export with no speaker labels), a transcript (`[hh:mm:ss] Name:` lines, `.vtt`, `.srt`, an MM3 companion), or
   paste a **Grok share link**. Check who said each turn with one click and get an ordinary meeting note

@@ -25,6 +25,7 @@ from meetingmaster3.web.api.jobs import router as jobs_router
 from meetingmaster3.web.api.speakers import speakers_router, voiceprints_router
 from meetingmaster3.web.api.templates import router as templates_router
 from meetingmaster3.web.ask_ui import router as ask_router
+from meetingmaster3.web.chat_ui import router as chat_router
 from meetingmaster3.web.feedback_ui import router as feedback_ui_router
 from meetingmaster3.web.hardware import router as hardware_router
 from meetingmaster3.web.llm import router as llm_router
@@ -81,6 +82,18 @@ def _ask_service(app: FastAPI, settings: Settings, db: Any, search: Any, runner:
     )
 
 
+def _chat_service(app: FastAPI, settings: Settings, db: Any, search: Any, runner: Any) -> Any:
+    """Ask AI about one meeting (Phase 16b), with the same model lookup as search (the offline
+    fake with ``MM3_FAKE_PIPELINE=1``) and the shared GPU gate."""
+    from meetingmaster3.chat.service import ChatService
+    from meetingmaster3.search.service import RunnerGate
+
+    registry: BackendRegistry = app.state.llm_registry
+    return ChatService(
+        settings, db, registry.config, registry.names, search._lookup, RunnerGate(runner)
+    )
+
+
 def create_app(settings: Settings | None = None, paths: AppPaths | None = None) -> FastAPI:
     settings = settings or load_settings()
     app_paths = paths or resolve_paths()
@@ -104,6 +117,7 @@ def create_app(settings: Settings | None = None, paths: AppPaths | None = None) 
         await search.start()  # the start-up scan runs in the background
         app.state.search = search
         app.state.ask = _ask_service(app, settings, db, search, runner)
+        app.state.chat = _chat_service(app, settings, db, search, runner)
         try:
             yield
         finally:
@@ -128,6 +142,7 @@ def create_app(settings: Settings | None = None, paths: AppPaths | None = None) 
     app.include_router(review_router)
     app.include_router(search_router)
     app.include_router(ask_router)
+    app.include_router(chat_router)
     app.include_router(hardware_router)
     app.include_router(llm_router)
     app.include_router(jobs_router)

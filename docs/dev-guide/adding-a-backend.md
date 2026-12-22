@@ -28,6 +28,9 @@ Prices for a provider that does not report them belong in a dated table like `be
 
 Rules:
 - `is_local` is true only when data stays on this machine. It drives the consent check.
+- `stream()` yields text pieces only. When the provider reports why it stopped, call `base.check_answer(provider,
+  "x" if any text was streamed else "", finish_reason)` at the end, so an empty answer cut off by the output limit or a
+  content filter raises instead of looking like an empty answer (ADR-0045). The meeting chat (Phase 16b) relies on it.
 - Raise `MM3Error` with the `E_LLM_*` codes from `base.py`. For httpx-based adapters use
   `_http.send` (bounded jittered retries on 429/5xx, no retry on timeouts) and
   `_http.error_from_response`; they never put bodies above DEBUG.

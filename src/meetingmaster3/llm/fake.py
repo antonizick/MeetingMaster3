@@ -174,6 +174,22 @@ def _ask(step: str, prompt: str) -> str:
     )
 
 
+CHAT_MARK = "MM3 meeting chat"
+_NOT_DISCUSSED = "This was not discussed in the meeting."
+
+
+def _chat(system: str, question: str) -> str:
+    """Answers for Ask AI about a meeting (Phase 16b): the first transcript lines that share a
+    word with the question, quoted with their times; otherwise "not discussed"."""
+    words = {w for w in _WORD_RE.findall(question.lower()) if len(w) > 3}
+    lines = _lines(system)
+    hits = [(tm, s, t) for tm, s, t in lines if words & set(_WORD_RE.findall(t.lower()))]
+    if not hits:
+        return _NOT_DISCUSSED
+    quoted = "\n".join(f"- **{s}** said: {t} [{tm}]" for tm, s, t in hits[:3])
+    return f"From the transcript:\n\n{quoted}\n\n(Offline fake model.)"
+
+
 @dataclass
 class FakeLLMBackend:
     """Implements :class:`~meetingmaster3.llm.base.LLMBackend` without any network."""
@@ -201,6 +217,8 @@ class FakeLLMBackend:
         system = req.system_text() or ""
         if self.responder is not None:
             text = self.responder(req)
+        elif system.startswith(CHAT_MARK):
+            text = _chat(system, req.chat()[-1].content)
         elif system.startswith(ASK_MARK):
             step = system[len(ASK_MARK) :].split("\n", 1)[0].strip()
             text = _ask(step, "\n".join(m.content for m in req.chat()))
@@ -216,7 +234,16 @@ class FakeLLMBackend:
 
     async def stream(self, req: GenerateRequest) -> AsyncIterator[str]:
         result = await self.generate(req)
-        yield result.text
+        if not (req.system_text() or "").startswith(CHAT_MARK):
+            yield result.text
+            return
+        # The meeting chat shows text as it arrives: hand it over a few words at a time.
+        words = result.text.split(" ")
+        for i in range(0, len(words), 4):
+            piece = " ".join(words[i : i + 4])
+            yield piece if i + 4 >= len(words) else piece + " "
+            if self.delay:
+                await asyncio.sleep(min(self.delay, 0.2))
 
     async def list_models(self) -> list[ModelInfo]:
         return [

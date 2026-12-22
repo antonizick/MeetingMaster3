@@ -23,6 +23,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import SecretStr
 
 from meetingmaster3 import __version__
+from meetingmaster3.chat.store import ChatStore
 from meetingmaster3.config import editing
 from meetingmaster3.config.editing import get_path
 from meetingmaster3.config.settings import MODEL_NAME_PATTERN, BackendConfig, Settings
@@ -677,13 +678,17 @@ def _privacy_context(request: Request) -> dict[str, Any]:
     if runner is not None and runner.started:
         preview = [item.to_dict() for item in runner.prune(dry_run=True)]
     people: list[dict[str, Any]] = []
+    chats = {"messages": 0, "meetings": 0}
     db = getattr(request.app.state, "db", None)
     if db is not None:
         people = [p.to_dict() for p in VoiceprintStore(db, enabled=True).list_people()]
+        store = ChatStore(db)
+        chats = {"messages": store.count(), "meetings": store.meetings()}
     return {
         "prune_preview": preview,
         "prune_bytes": sum(int(str(p["bytes"])) for p in preview),
         "people": people,
+        "chats": chats,
         "voiceprints_on": settings.privacy.voiceprints_enabled,
         "host": settings.server.host,
         "loopback": settings.is_loopback,
@@ -698,6 +703,19 @@ async def prune_now(request: Request) -> HTMLResponse:
         raise MM3Error("E_RUNNER_DOWN", "The job runner is not running.", "", status_code=503)
     items = await asyncio.to_thread(runner.prune)
     state = State(saved=True, notices=[f"Deleted the audio of {len(items)} meeting(s)."])
+    return await _show(request, "privacy", state)
+
+
+@router.post("/settings/privacy/chats/delete", response_class=HTMLResponse)
+async def chats_delete(request: Request) -> HTMLResponse:
+    """Delete every meeting's Ask AI chat (Phase 16b), for real (the WAL is truncated)."""
+    chat = getattr(request.app.state, "chat", None)
+    if chat is not None:
+        await chat.cancel_all()
+        deleted = await asyncio.to_thread(chat.clear_all)
+    else:
+        deleted = await asyncio.to_thread(ChatStore(get_runner(request).db).clear_all)
+    state = State(saved=True, notices=[f"Deleted all meeting chats ({deleted} messages)."])
     return await _show(request, "privacy", state)
 
 

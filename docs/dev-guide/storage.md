@@ -2,7 +2,8 @@
 
 App state lives in `<data>/mm3.db` (default `~/.local/share/meetingmaster3/mm3.db`, R3). The vault is
 the source of truth for notes; the database holds job state, stage checkpoints, the recent-meetings
-list and the opt-in voiceprints (Phase 07). Phase 12 adds feedback. Code: `src/meetingmaster3/storage/`.
+list and the opt-in voiceprints (Phase 07). Phase 12 adds feedback, Phase 15j the Ask-AI answer
+history (migration 5) and Phase 16b the meeting chats (migration 6). Code: `src/meetingmaster3/storage/`.
 
 ## Connection
 `storage.db.Database` wraps one stdlib `sqlite3` connection shared by the event loop and the stage
@@ -85,6 +86,23 @@ Opt-in biometric data (S7); written only when `privacy.voiceprints_enabled` is t
 
 Indexes: `(model_id, person_id)`; the unique index above. At most `speakers.max_embeddings_per_person`
 (20) rows per person and model are kept, newest first.
+
+### `meeting_chats` (migration 6, Phase 16b)
+One row per message of **Ask AI about this meeting** (ADR-0057). Code: `chat/store.py`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | Message order within a meeting. |
+| `mm3_id` | TEXT NOT NULL | The meeting (note's `mm3-id`). |
+| `role` | TEXT NOT NULL | `user` or `assistant` (CHECK). |
+| `text` | TEXT NOT NULL | The question, or the cleaned answer as Markdown. |
+| `backend`, `model` | TEXT | What answered. |
+| `created_at` | TEXT NOT NULL | ISO 8601, UTC. |
+| `coverage` | TEXT | On an answer: the visible "too long to read in full" or "transcript is missing" line, else NULL. |
+
+Index: `(mm3_id, id)`. A question and its answer are inserted in one transaction when the answer is
+finished. `ChatStore.clear(mm3_id)` and `clear_all()` delete and then `checkpoint()` (WAL truncated).
+Included in *Export all app data* (`exporting.EXPORT_TABLES`).
 
 ### `schema_version`
 `(version, name, applied_at)`, one row per applied migration.

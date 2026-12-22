@@ -5,7 +5,7 @@ version number. Never edit or reorder a migration that has shipped. A migration 
 (run with ``executescript`` semantics, statement by statement) or a Python callable for data
 moves. Each migration runs in its own transaction together with its ``schema_version`` row.
 Later phases add their tables here (voiceprints in Phase 07, feedback in Phase 12, answers in
-Phase 15j).
+Phase 15j, meeting chats in Phase 16b).
 """
 
 from __future__ import annotations
@@ -146,12 +146,27 @@ CREATE TABLE answer_sources (
 CREATE INDEX answer_sources_mm3_id ON answer_sources (mm3_id);
 """
 
+_V6_MEETING_CHATS = """
+CREATE TABLE meeting_chats (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    mm3_id     TEXT NOT NULL,
+    role       TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    text       TEXT NOT NULL,
+    backend    TEXT NOT NULL DEFAULT '',
+    model      TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    coverage   TEXT
+);
+CREATE INDEX meeting_chats_mm3_id ON meeting_chats (mm3_id, id);
+"""
+
 MIGRATIONS: list[Migration] = [
     Migration(1, "jobs, job stages and recent meetings", sql=_V1_JOBS),
     Migration(2, "voiceprints (opt-in speaker recognition)", sql=_V2_VOICEPRINTS),
     Migration(3, "feedback ratings (local only)", sql=_V3_FEEDBACK),
     Migration(4, "recent meetings remember their job (review audio)", sql=_V4_RECENT_JOB),
     Migration(5, "Ask-AI agent answer history (Phase 15j)", sql=_V5_ANSWERS),
+    Migration(6, "Ask AI about a meeting: chat history (Phase 16b)", sql=_V6_MEETING_CHATS),
 ]
 
 

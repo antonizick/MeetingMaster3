@@ -98,6 +98,30 @@ async def test_stream_yields_pieces() -> None:
 
 
 @respx.mock
+async def test_stream_empty_answer_cut_off_is_an_error() -> None:
+    """ADR-0045 for streams (Phase 16b): no text and done_reason "length" is not an answer."""
+    ndjson = json.dumps({"message": {"content": ""}, "done": True, "done_reason": "length"})
+    respx.post(f"{BASE}/api/chat").respond(content=ndjson)
+    with pytest.raises(MM3Error) as exc:
+        [p async for p in backend().stream(REQ)]
+    assert exc.value.code == "E_LLM_BAD_RESPONSE"
+    assert "output allowance" in exc.value.message
+
+
+@respx.mock
+async def test_stream_cut_off_with_text_is_returned() -> None:
+    ndjson = "\n".join(
+        json.dumps(e)
+        for e in [
+            {"message": {"content": "Partial"}, "done": False},
+            {"message": {"content": ""}, "done": True, "done_reason": "length"},
+        ]
+    )
+    respx.post(f"{BASE}/api/chat").respond(content=ndjson)
+    assert [p async for p in backend().stream(REQ)] == ["Partial"]
+
+
+@respx.mock
 async def test_stream_error_event_maps_context_error() -> None:
     respx.post(f"{BASE}/api/chat").respond(
         content=json.dumps({"error": "prompt exceeds the context length"})

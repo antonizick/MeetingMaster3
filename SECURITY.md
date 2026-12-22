@@ -209,6 +209,13 @@ model links every mitigation to its code.
 | Prompt injection contained | `ask/pipeline.py`, `ask/prompts.py` | The agent only reads the index and vault and writes one new answer note; meeting text is fenced as material, not instructions; counts, dates, links and attendees are computed from the files; unknown people, quotes and links are dropped; model tables are removed. Threat model T-ASK. |
 | Answer notes (S3, S4) | `ask/notes.py`, `web/ask_ui.py` | Written atomically inside the vault (confined answers folder, never overwriting); HTML tags in model text and the question are defused for Obsidian; the app renders answers with the sanitising renderer. Delete removes a note only if its `mm3-answer-id` matches; Delete and Forget need the CSRF token. Threat model T-ANSWERS. |
 
+### Implemented in Phase 16b (Ask AI about one meeting, S2, S3, S6)
+| Control | Where | Behaviour |
+|---|---|---|
+| Chat consent (S6) | `chat/service.py` `start` | New meeting's default backend answers; a cloud one needs its note-writing `consent_remembered` or the panel's tick for that backend (void if the default changes); `ask_consent_remembered` does not count. Checked before the question starts: a refused question sends nothing, and opening the panel sends nothing. Threat model T-CHAT-EGRESS. |
+| Prompt injection and answers (S3) | `chat/prompts.py`, `chat/context.py`, `web/chat_ui.py` | No tools, never writes the vault; meeting text fenced as material; invented times removed; partial text shown as plain text, the answer rendered by the sanitising renderer. Routes confined by `_locate` (vault, same `mm3-id`), tasks bound to the meeting, POST/DELETE behind CSRF (S2). Threat model T-CHAT. |
+| Stored chats | `chat/store.py`, `web/settings_ui.py` | `mm3.db` (`meeting_chats`); Clear chat and Delete all meeting chats delete and truncate the WAL; no chat text in logs at INFO. Threat model T-CHATSTORE. |
+
 ## Data the app stores and where
 Final inventory (Phase 15); the user-facing version is [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
@@ -225,5 +232,6 @@ Final inventory (Phase 15); the user-facing version is [`docs/PRIVACY.md`](docs/
 | Review workspace working copies | `$XDG_DATA_HOME/meetingmaster3/reviews/<mm3-id>/` (folder `0700`): the last 5 opened versions of the note (`base-<sha256>.md`), the unsaved draft (`draft.json`, removed on save) and a pending template switch | Phase 11 (done) | No |
 | Per-meeting voice embeddings (voiceprints on) | Job folder `speaker_embeddings.json` until speaker confirmation; deleted then, with the audio by retention, or by "delete all voiceprints"; never exported | Phase 07, Phase 15 | No |
 | Feedback ratings | `mm3.db` `feedback` table | Phase 12 | Only in an export you download |
+| Meeting chats (Ask AI about one meeting) | `mm3.db` `meeting_chats` table | Phase 16b | Each question sends that meeting to the default backend: **only a cloud backend you consented to**; the history itself only in an export you download |
 | Optional audio copy | Vault attachments folder (`privacy.copy_audio_to_vault`, off by default) | Phase 12 | Only if your vault syncs |
 | Logs | stderr of `mm3 serve` (secrets redacted, no transcript text at INFO) | Phase 02 | No |

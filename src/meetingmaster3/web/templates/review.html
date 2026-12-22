@@ -9,6 +9,7 @@
   <script defer src="{{ url_for('static', path='js/review.js') }}"></script>
   <script defer src="{{ url_for('static', path='js/retention.js') }}"></script>
   <script defer src="{{ url_for('static', path='js/retitle.js') }}"></script>
+  <script defer src="{{ url_for('static', path='js/chat.js') }}"></script>
 {% endblock %}
 {% block content %}
 <script type="application/json" id="review-data">{{ data|tojson }}</script>
@@ -36,6 +37,7 @@
       <button type="button" id="btn-switch-bg" class="link" hidden></button>
       <button type="button" id="btn-rename"{% if not ws.can_regenerate or not ws.transcript or not ws.transcript.speakers %} disabled title="Needs a transcript with separate speakers"{% endif %}>Rename speakers…</button>
       {% endif %}
+      <button type="button" id="btn-chat" aria-controls="chat-panel" aria-expanded="false" title="Ask questions about this meeting">Ask AI</button>
       <button type="button" id="btn-retitle"{% if not meta %} disabled title="The note's properties cannot be read"{% endif %}>Title &amp; date…</button>
       <a class="button" href="{{ obsidian_link }}">Open in Obsidian</a>
       <details class="download-menu">
@@ -89,6 +91,35 @@
   </div>
   {% endif %}
 
+  <div class="ws-split" id="ws-split">
+  <aside class="chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden
+         data-url="/ui/review/{{ ws.mm3_id }}/chat" data-path="{{ ws.relative }}">
+    <div class="chat-head">
+      <h2 id="chat-title">Ask AI about this meeting</h2>
+      <button type="button" id="chat-close" class="link" aria-label="Close Ask AI" title="Close (Esc)">✕</button>
+    </div>
+    <p class="chat-model" id="chat-model"><span class="muted">Loading…</span></p>
+    <p class="hint chat-scope">Answers come only from this meeting's note and transcript. For questions across all your meetings, use the <a href="/ask">Ask-AI page</a>.</p>
+    <p class="alert info chat-unsaved" id="chat-unsaved" hidden>You have unsaved edits: answers use the note as it is saved in the vault.</p>
+    <div class="chat-log" id="chat-log"></div>
+    <p class="sr-only" id="chat-announce" aria-live="polite"></p>
+    <div class="chat-error" id="chat-error" role="alert"></div>
+    <form id="chat-form" class="chat-form">
+      <label class="check consent" id="chat-consent" hidden><input type="checkbox" id="chat-consent-box"> Send this meeting's note and transcript to <strong id="chat-consent-name"></strong>, a cloud service, for this chat.</label>
+      <label for="chat-input" class="sr-only">Your question about this meeting</label>
+      <textarea id="chat-input" rows="3" maxlength="2000" placeholder="Ask about this meeting… (Enter sends, Shift+Enter adds a line)"></textarea>
+      <div class="row chat-buttons">
+        <button type="submit" class="primary" id="chat-send">Send</button>
+        <button type="button" id="chat-stop" hidden>Stop</button>
+        <span class="chat-status muted" id="chat-status" role="status"></span>
+        <button type="button" id="chat-clear" class="link">Clear chat</button>
+      </div>
+      <div class="chat-confirm alert warn" id="chat-confirm" hidden>
+        <p><strong>Delete this meeting's chat?</strong> It cannot be undone. The note and transcript are not affected.</p>
+        <div class="row"><button type="button" class="danger" id="chat-confirm-yes">Clear chat</button> <button type="button" id="chat-confirm-no">Keep it</button></div>
+      </div>
+    </form>
+  </aside>
   <div class="ws-panes" id="panes">
     <section class="pane pane-transcript" aria-labelledby="h-transcript">
       <h2 id="h-transcript" class="sr-only">Transcript</h2>
@@ -190,6 +221,7 @@
       <div id="preview" class="note">{{ rendered }}</div>
       {% endif %}
     </section>
+  </div>
   </div>
 
   <dialog id="dlg-unkeep" aria-labelledby="dlg-unkeep-title">
